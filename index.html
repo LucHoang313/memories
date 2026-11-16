@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f4ef">
+  <title>Nhật ký kỷ niệm</title>
+  <style>
+    :root {
+      --bg: #f8f4ef;
+      --paper: #fffdfa;
+      --ink: #332d2a;
+      --muted: #92847d;
+      --rose: #bd7f78;
+      --rose-light: #f3e4df;
+      --line: #eee5de;
+      --shadow: 0 16px 44px rgba(76, 52, 43, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink); background:
+        radial-gradient(ellipse at 12% 0%, #f2e3dc 0, transparent 34rem), var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .page { width: min(1120px, calc(100% - 36px)); margin: auto; padding: 48px 0 64px; }
+    .hero { text-align: center; margin-bottom: 34px; }
+    .eyebrow {
+      color: var(--rose); text-transform: uppercase; letter-spacing: .2em;
+      font-size: 11px; font-weight: 800;
+    }
+    h1 {
+      margin: 12px 0 8px; font: 500 clamp(32px, 5vw, 52px)/1.12 Georgia, "Times New Roman", serif;
+      letter-spacing: -.035em;
+    }
+    .intro { margin: 0; color: var(--muted); font-size: 14px; }
+    .year-line {
+      display: flex; justify-content: center; align-items: center; gap: 12px;
+      margin-top: 20px; color: var(--muted); font-size: 12px;
+    }
+    .year-line input {
+      width: 92px; border: 1px solid var(--line); border-radius: 999px;
+      padding: 7px 12px; background: rgba(255,253,250,.8); color: var(--ink);
+      text-align: center; outline: none;
+    }
+    .year-line input:focus { border-color: var(--rose); }
+    .progress-wrap { width: min(320px, 80%); height: 4px; margin: 14px auto 0; border-radius: 9px; background: #eadfd8; overflow: hidden; }
+    .progress { height: 100%; width: 0; background: var(--rose); transition: width .25s ease; }
+    .progress-label { margin-top: 7px; color: var(--muted); font-size: 11px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
+    .month-card {
+      min-width: 0; padding: 10px; border: 1px solid rgba(255,255,255,.95);
+      border-radius: 18px; background: rgba(255,253,250,.88); box-shadow: var(--shadow);
+      cursor: pointer; text-align: left; color: inherit; transition: transform .2s, box-shadow .2s;
+    }
+    .month-card:hover { transform: translateY(-3px); box-shadow: 0 20px 42px rgba(76,52,43,.13); }
+    .photo {
+      position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden;
+      border-radius: 12px; background: linear-gradient(145deg, #f2e8e1, #e9dcd4);
+    }
+    .photo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .photo.empty {
+      display: grid; place-items: center; color: #b18d82;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255,255,255,.7), transparent 45%),
+        linear-gradient(145deg, #f3e7e0, #e8d9d0);
+    }
+    .empty-inner { text-align: center; padding: 12px; }
+    .empty-icon { display: block; font-size: 30px; margin-bottom: 7px; opacity: .8; }
+    .empty-text { display: block; font-size: 11px; line-height: 1.45; }
+    .month-info { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 11px 3px 3px; }
+    .month-name { font-size: 14px; font-weight: 750; }
+    .month-number { color: var(--rose); font: italic 17px Georgia, serif; }
+    .caption {
+      display: block; overflow: hidden; margin: 0 3px 2px; color: var(--muted);
+      font-size: 11px; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .footnote { margin: 24px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 10; display: none; align-items: center;
+      justify-content: center; padding: 18px; background: rgba(31,25,23,.78);
+      backdrop-filter: blur(8px);
+    }
+    .overlay.open { display: flex; }
+    .lightbox {
+      position: relative; width: min(900px, 100%); max-height: 94svh; overflow: auto;
+      border-radius: 20px; padding: 14px; background: var(--paper); box-shadow: 0 25px 80px #0004;
+    }
+    .lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 12px; }
+    .lightbox-title { margin: 0; font: 500 25px Georgia, serif; }
+    .close {
+      flex: 0 0 auto; width: 36px; height: 36px; border: 0; border-radius: 50%;
+      background: var(--rose-light); color: var(--ink); cursor: pointer; font-size: 20px;
+    }
+    .large-photo {
+      display: grid; place-items: center; min-height: 180px; max-height: 70svh;
+      overflow: hidden; border-radius: 13px; background: #f0e9e4;
+    }
+    .large-photo img { display: block; max-width: 100%; max-height: 70svh; width: auto; height: auto; object-fit: contain; }
+    .memory-caption { margin: 12px 2px 2px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 850px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; } }
+    @media (max-width: 600px) {
+      .page { width: calc(100% - 22px); padding: 30px 0 40px; }
+      .hero { margin-bottom: 23px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .month-card { padding: 7px; border-radius: 14px; }
+      .photo { border-radius: 9px; }
+      .month-info { padding-top: 8px; }
+      .month-name { font-size: 13px; }
+      .caption { font-size: 10px; }
+      .lightbox { padding: 10px; border-radius: 15px; }
+      .large-photo { max-height: 76svh; }
+      .large-photo img { max-height: 76svh; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">♡ Our little memories</div>
+      <h1>12 months together</h1>
+      <p class="intro">Mỗi tháng một khung hình, gom lại thành một năm thương nhớ.</p>
+      <div class="year-line">
+        <label for="yearInput">Năm kỷ niệm</label>
+        <input id="yearInput" type="number" value="2026" min="1900" max="2200" aria-label="Năm kỷ niệm">
+      </div>
+      <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 12 tháng đã có ảnh</div>
+    </header>
+
+    <section class="grid" id="monthGrid" aria-label="Kỷ niệm 12 tháng"></section>
+    <p class="footnote">Một năm có thể trôi qua thật nhanh, nhưng những khoảnh khắc đẹp thì luôn đáng được giữ lại. ♡</p>
+  </main>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox">
+      <div class="lightbox-head">
+        <h2 class="lightbox-title" id="lightboxTitle">Tháng 1</h2>
+        <button class="close" id="closeBtn" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="large-photo" id="largePhoto"></div>
+      <p class="memory-caption" id="memoryCaption"></p>
+    </div>
+  </div>
+
+  <script>
+    // Mỗi tháng chỉ cần khai báo MỘT ảnh.
+    // Đặt ảnh trong thư mục "images" cùng cấp với file index.html.
+    // Nếu chưa có ảnh cho tháng nào, để src: "".
+    const memories = [
+      { month: "Tháng 1", src: "images/thang-01.jpg", caption: "Khoảnh khắc tháng 1" },
+      { month: "Tháng 2", src: "images/thang-02.jpg", caption: "Khoảnh khắc tháng 2" },
+      { month: "Tháng 3", src: "images/thang-03.jpg", caption: "Khoảnh khắc tháng 3" },
+      { month: "Tháng 4", src: "images/thang-04.jpg", caption: "Khoảnh khắc tháng 4" },
+      { month: "Tháng 5", src: "images/thang-05.jpg", caption: "Khoảnh khắc tháng 5" },
+      { month: "Tháng 6", src: "images/thang-06.jpg", caption: "Khoảnh khắc tháng 6" },
+      { month: "Tháng 7", src: "images/thang-07.jpg", caption: "Khoảnh khắc tháng 7" },
+      { month: "Tháng 8", src: "images/thang-08.jpg", caption: "Khoảnh khắc tháng 8" },
+      { month: "Tháng 9", src: "images/thang-09.jpg", caption: "Khoảnh khắc tháng 9" },
+      { month: "Tháng 10", src: "images/thang-10.jpg", caption: "Khoảnh khắc tháng 10" },
+      { month: "Tháng 11", src: "images/thang-11.jpg", caption: "Khoảnh khắc tháng 11" },
+      { month: "Tháng 12", src: "images/thang-12.jpg", caption: "Khoảnh khắc tháng 12" }
+    ];
+
+    const grid = document.getElementById("monthGrid");
+    const overlay = document.getElementById("overlay");
+    const largePhoto = document.getElementById("largePhoto");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const memoryCaption = document.getElementById("memoryCaption");
+
+    function renderGallery() {
+      grid.innerHTML = "";
+      let loadedCount = 0;
+
+      memories.forEach((memory, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "month-card";
+        card.setAttribute("aria-label", `Xem ${memory.month}`);
+
+        const photo = document.createElement("div");
+        photo.className = "photo";
+
+        if (memory.src) {
+          const img = document.createElement("img");
+          img.src = memory.src;
+          img.alt = `Kỷ niệm ${memory.month}`;
+          img.loading = "lazy";
+          img.addEventListener("load", () => {
+            if (!card.dataset.counted) {
+              card.dataset.counted = "true";
+              updateProgress();
+            }
+          });
+          img.addEventListener("error", () => {
+            photo.classList.add("empty");
+            photo.innerHTML = `<div class="empty-inner"><span class="empty-icon">♡</span><span class="empty-text">Thêm ảnh kỷ niệm<br>tháng ${String(index + 1).padStart(2, "0")}</span></div>`;
+            if (!card.dataset.counted) updateProgress();
+          });
+          photo.appendChild(img);
+        } else {
+          photo.classList.add("empty");
+          photo.innerHTML = `<div class="empty-inner"><span class="empty-icon">♡</span><span class="empty-text">Thêm ảnh kỷ niệm<br>tháng ${String(index + 1).padStart(2, "0")}</span></div>`;
+        }
+
+        const info = document.createElement("div");
+        info.className = "month-info";
+        info.innerHTML = `<span class="month-name">${memory.month}</span><span class="month-number">${String(index + 1).padStart(2, "0")}</span>`;
+
+        const caption = document.createElement("span");
+        caption.className = "caption";
+        caption.textContent = memory.caption || "Một kỷ niệm đáng nhớ";
+
+        card.append(photo, info, caption);
+        card.addEventListener("click", () => openMemory(index));
+        grid.appendChild(card);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = memories.filter(item => item.src && !item.src.includes("chua-co-anh")).length;
+      document.getElementById("progress").style.width = `${Math.min(count / 12 * 100, 100)}%`;
+      document.getElementById("progressLabel").textContent = `${count} / 12 tháng đã khai báo ảnh`;
+    }
+
+    function openMemory(index) {
+      const memory = memories[index];
+      lightboxTitle.textContent = memory.month;
+      memoryCaption.textContent = memory.caption || "Một kỷ niệm đáng nhớ";
+      largePhoto.innerHTML = "";
+      if (memory.src) {
+        const img = document.createElement("img");
+        img.src = memory.src;
+        img.alt = `Kỷ niệm ${memory.month}`;
+        img.onerror = () => {
+          largePhoto.innerHTML = '<div class="empty-inner"><span class="empty-icon">♡</span><span class="empty-text">Chưa tìm thấy ảnh.<br>Kiểm tra lại đường dẫn trong danh sách memories.</span></div>';
+        };
+        largePhoto.appendChild(img);
+      } else {
+        largePhoto.innerHTML = '<div class="empty-inner"><span class="empty-icon">♡</span><span class="empty-text">Tháng này chưa có ảnh.<br>Hãy thêm ảnh vào danh sách memories nhé.</span></div>';
+      }
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeMemory() {
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("closeBtn").addEventListener("click", closeMemory);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeMemory();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMemory();
+    });
+    document.getElementById("yearInput").addEventListener("input", event => {
+      document.title = `12 tháng kề vai sát cánh ${event.target.value} | Nhật ký kỷ niệm`;
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>
